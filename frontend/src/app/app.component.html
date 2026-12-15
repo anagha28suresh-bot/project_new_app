@@ -1,0 +1,82 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Room Chat home">
+      <span class="brand-mark">C</span>
+      <span>room<span class="brand-light">chat</span></span>
+    </a>
+    <div class="topbar-note"><span class="secure-dot"></span> A little place to talk</div>
+  </header>
+
+  <section class="chat-card" aria-label="Chat room">
+    <div class="room-heading">
+      <div>
+        <p class="eyebrow">YOUR COMMUNITY</p>
+        <h1>The Lobby</h1>
+        <p class="room-description">One room, good conversations.</p>
+      </div>
+      <div class="room-status" [class.online]="connected">
+        <span class="status-dot"></span>{{ connected ? 'Live' : connecting ? 'Connecting' : 'Offline' }}
+      </div>
+    </div>
+
+    <div *ngIf="!connected" class="welcome-panel">
+      <div class="welcome-icon">*</div>
+      <h2>Come on in.</h2>
+      <p>Pick a name and join the conversation.</p>
+      <form class="join-form" (ngSubmit)="join()">
+        <label for="display-name">Your display name</label>
+        <div class="join-controls">
+          <input
+            id="display-name"
+            name="displayName"
+            [(ngModel)]="displayName"
+            maxlength="40"
+            placeholder="e.g. Alex"
+            autocomplete="nickname"
+            required>
+          <button type="submit" [disabled]="!displayName.trim() || connecting">
+            {{ connecting ? 'Joining...' : 'Join room' }} <span aria-hidden="true">-&gt;</span>
+          </button>
+        </div>
+      </form>
+      <p *ngIf="error" class="error-message" role="alert">{{ error }}</p>
+    </div>
+
+    <ng-container *ngIf="connected">
+      <div class="conversation" #messageList aria-live="polite" aria-label="Messages">
+        <div *ngIf="messages.length === 0" class="empty-state">
+          <span>*</span>
+          <p>It's quiet in here. Start the conversation.</p>
+        </div>
+        <article class="message" *ngFor="let message of messages">
+          <div class="avatar" aria-hidden="true">{{ message.displayName.charAt(0).toUpperCase() }}</div>
+          <div class="message-body">
+            <div class="message-meta">
+              <strong>{{ message.displayName }}</strong>
+              <time>{{ message.sentAt | date:'shortTime' }}</time>
+            </div>
+            <p>{{ message.content }}</p>
+          </div>
+        </article>
+      </div>
+
+      <p *ngIf="error" class="error-message inline-error" role="alert">{{ error }}</p>
+      <form class="composer" (ngSubmit)="sendMessage()">
+        <input
+          name="draft"
+          [(ngModel)]="draft"
+          maxlength="1000"
+          placeholder="Write something kind..."
+          aria-label="Message"
+          autocomplete="off">
+        <button type="submit" [disabled]="!draft.trim()" aria-label="Send message">Send <span aria-hidden="true">-&gt;</span></button>
+      </form>
+      <div class="room-footer">
+        <span>Chatting as <strong>{{ displayName }}</strong></span>
+        <button type="button" class="leave-button" (click)="leave()">Leave room</button>
+      </div>
+    </ng-container>
+  </section>
+
+  <footer class="page-footer">Made for conversations that matter.</footer>
+</main>
