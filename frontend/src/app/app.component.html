@@ -60,11 +60,22 @@
         </article>
       </div>
 
+      <div *ngIf="typingUsers.length" class="typing-indicator" aria-live="polite">
+        <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>{{ typingUsers.join(', ') }} {{ typingUsers.length === 1 ? 'is' : 'are' }} typing...</span>
+      </div>
       <p *ngIf="error" class="error-message inline-error" role="alert">{{ error }}</p>
+      <div class="quick-emoji-bar" aria-label="Quick emoji">
+        <span>Quick add</span>
+        <button type="button" aria-label="Add waving hand" (click)="addEmoji('👋')">👋</button>
+        <button type="button" aria-label="Add smiling face" (click)="addEmoji('🙂')">🙂</button>
+        <button type="button" aria-label="Add heart" (click)="addEmoji('❤️')">❤️</button>
+      </div>
       <form class="composer" (ngSubmit)="sendMessage()">
         <input
           name="draft"
           [(ngModel)]="draft"
+          (input)="onDraftChanged()"
           maxlength="1000"
           placeholder="Write something kind..."
           aria-label="Message"

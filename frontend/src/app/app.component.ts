@@ -27,11 +27,15 @@ export class AppComponent {
   displayName = localStorage.getItem('chat-display-name') ?? '';
   draft = '';
   messages: ChatMessage[] = [];
+  typingUsers: string[] = [];
   connected = false;
   connecting = false;
   error = '';
 
   private connection?: HubConnection;
+  private typingStopTimeout?: ReturnType<typeof setTimeout>;
+  private readonly remoteTypingTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
+  private hasSentTyping = false;
 
   constructor(private readonly changeDetector: ChangeDetectorRef) {}
 
@@ -60,6 +64,11 @@ export class AppComponent {
       this.messages = [...this.messages, message];
       this.scrollToLatest();
       this.changeDetector.markForCheck();
+    });
+    connection.on('UserTyping', (name: string, isTyping: boolean) => {
+      if (name !== this.displayName) {
+        this.updateTypingUser(name, isTyping);
+      }
     });
     connection.onreconnecting(() => {
       this.connected = false;
@@ -99,6 +108,7 @@ export class AppComponent {
     try {
       await this.connection.invoke('SendMessage', this.displayName, content);
       this.draft = '';
+      this.stopTyping();
       this.changeDetector.markForCheck();
     } catch {
       this.error = 'Your message could not be sent. Please try again.';
@@ -108,13 +118,93 @@ export class AppComponent {
 
   async leave(): Promise<void> {
     const connection = this.connection;
+    this.stopTyping();
     this.connection = undefined;
     this.connected = false;
     this.messages = [];
+    this.clearTypingUsers();
     this.changeDetector.markForCheck();
     if (connection) {
       await connection.stop();
     }
+  }
+
+  addEmoji(emoji: string): void {
+    this.draft += emoji;
+    this.onDraftChanged();
+  }
+
+  onDraftChanged(): void {
+    if (!this.draft.trim()) {
+      this.stopTyping();
+      return;
+    }
+
+    if (!this.connection || this.connection.state !== HubConnectionState.Connected) {
+      return;
+    }
+
+    if (!this.hasSentTyping) {
+      this.hasSentTyping = true;
+      void this.sendTypingStatus(true);
+    }
+
+    if (this.typingStopTimeout) {
+      clearTimeout(this.typingStopTimeout);
+    }
+    this.typingStopTimeout = setTimeout(() => this.stopTyping(), 1200);
+  }
+
+  private async sendTypingStatus(isTyping: boolean): Promise<void> {
+    if (!this.connection || this.connection.state !== HubConnectionState.Connected) {
+      return;
+    }
+
+    try {
+      await this.connection.invoke('SetTyping', this.displayName, isTyping);
+    } catch {
+      this.error = 'Could not update your typing status.';
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  private stopTyping(): void {
+    if (this.typingStopTimeout) {
+      clearTimeout(this.typingStopTimeout);
+      this.typingStopTimeout = undefined;
+    }
+
+    if (this.hasSentTyping) {
+      this.hasSentTyping = false;
+      void this.sendTypingStatus(false);
+    }
+  }
+
+  private updateTypingUser(name: string, isTyping: boolean): void {
+    const existingTimeout = this.remoteTypingTimeouts.get(name);
+    if (existingTimeout) {
+      clearTimeout(existingTimeout);
+      this.remoteTypingTimeouts.delete(name);
+    }
+
+    if (isTyping) {
+      if (!this.typingUsers.includes(name)) {
+        this.typingUsers = [...this.typingUsers, name];
+      }
+      this.remoteTypingTimeouts.set(name, setTimeout(() => this.updateTypingUser(name, false), 3000));
+    } else {
+      this.typingUsers = this.typingUsers.filter(user => user !== name);
+    }
+
+    this.changeDetector.markForCheck();
+  }
+
+  private clearTypingUsers(): void {
+    for (const timeout of this.remoteTypingTimeouts.values()) {
+      clearTimeout(timeout);
+    }
+    this.remoteTypingTimeouts.clear();
+    this.typingUsers = [];
   }
 
   private scrollToLatest(): void {

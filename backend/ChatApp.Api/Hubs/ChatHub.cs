@@ -22,6 +22,17 @@ public sealed class ChatHub(ChatDbContext db) : Hub
         await base.OnConnectedAsync();
     }
 
+    public async Task SetTyping(string displayName, bool isTyping)
+    {
+        var name = displayName?.Trim();
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 40)
+        {
+            throw new HubException("Display names must be between 1 and 40 characters.");
+        }
+
+        await Clients.Others.SendAsync("UserTyping", name, isTyping);
+    }
+
     public async Task SendMessage(string displayName, string content)
     {
         var name = displayName?.Trim();

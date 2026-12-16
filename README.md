@@ -1,6 +1,6 @@
 # Chat app starter
 
-A minimal single-room chat with an Angular frontend, an ASP.NET Core SignalR backend, and PostgreSQL persistence through EF Core.
+A minimal single-room chat with an Angular frontend, an ASP.NET Core SignalR backend, and PostgreSQL persistence through EF Core. It includes live typing indicators and quick emoji shortcuts.
 
 ## Prerequisites
 

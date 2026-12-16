@@ -331,6 +331,72 @@ button:disabled {
   margin: 0 34px 9px;
 }
 
+.typing-indicator {
+  display: flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 34px 7px;
+  color: #8c889c;
+  font-size: 11px;
+}
+
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.typing-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9187dc;
+  animation: typing-bounce 1s infinite ease-in-out;
+}
+
+.typing-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.quick-emoji-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 34px 0;
+  color: #a09dae;
+  font-size: 10px;
+}
+
+.quick-emoji-bar button {
+  width: 27px;
+  height: 25px;
+  border-radius: 7px;
+  background: #f7f6fb;
+  font-size: 14px;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.quick-emoji-bar button:hover {
+  transform: translateY(-1px);
+  background: #eeecf8;
+}
+
 .composer {
   display: flex;
   gap: 9px;
@@ -423,6 +489,16 @@ button:disabled {
 
   .composer {
     padding: 13px 15px;
+  }
+
+  .typing-indicator {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+
+  .quick-emoji-bar {
+    padding-right: 15px;
+    padding-left: 15px;
   }
 
   .room-footer {
